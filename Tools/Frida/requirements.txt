@@ -1,0 +1,4 @@
+frida>=17.0.0
+frida-tools>=14.0.0
+psutil>=7.0.0
+colorama>=0.4.6

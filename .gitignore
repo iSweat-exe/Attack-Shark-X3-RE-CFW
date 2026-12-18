@@ -1,0 +1,18 @@
+# Python environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Raw dynamic captures
+Tools/Frida/captures/*.jsonl
+Tools/Frida/captures/*.pcapng
+Tools/Frida/captures/*.pcap
+
+# Editor / OS trash
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

@@ -25,7 +25,8 @@ We can also see something like `Hook.dll` which could be interesting as well but
 Datasheet : `./Datasheets/BK3633/BK3633.PDF`
 
 ## Tools Used :
-- Frida
-- Ghidra
-- Visual Studio Code
-- Wireshark + USBPcap
+- Frida (Dynamic Analysis -> X3.exe (Capture HID Protocol))
+- Ghidra (Dumped Firmware Static Analysis)
+- Visual Studio Code (Custom Tool in JavaScript/Python (3.12) and Documentation Writting)
+- Wireshark + USBPcap (HID Traffic Analysis)
+- UV 0.14.0 (5fa93ac02 2026-12-17 x86_64-pc-windows-msvc) -> `ghidra_mcp_bridge-7.2.0-py3-none-any.whl`
