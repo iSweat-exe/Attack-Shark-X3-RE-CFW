@@ -1,0 +1,28 @@
+[project]
+name = "attack-shark-x3-frida"
+version = "0.1.0"
+description = "Capture HID Protocol"
+readme = "README.md"
+authors = [
+    { name = "iSweat-exe", email = "isweat.rs@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "frida>=17.32.1",
+]
+
+[project.scripts]
+frida = "frida:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+package = false

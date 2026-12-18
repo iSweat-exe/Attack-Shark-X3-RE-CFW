@@ -5,8 +5,10 @@ import os
 import subprocess
 import sys
 
+import colorama  # noqa: F401
 import frida
-from colorama import Fore, Style, init as colorama_init
+from colorama import Fore, Style
+from colorama import init as colorama_init
 
 TARGET_DLLS = ["hidapi.dll", "hiddriver_1.dll", "hiddriver_2.dll"]
 LOG_TO_FILE = True
@@ -19,7 +21,7 @@ def is_admin() -> bool:
         return True
     try:
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
-    except Exception:
+    except (AttributeError, OSError):
         return False
 
 
@@ -41,9 +43,7 @@ def ensure_admin() -> None:
         1,
     )
     if result <= 32:
-        raise RuntimeError(
-            f"Failed to elevate privileges (ShellExecuteW={result})."
-        )
+        raise RuntimeError(f"Failed to elevate privileges (ShellExecuteW={result}).")
     sys.exit(0)
 
 
@@ -58,8 +58,7 @@ def find_target_process(device):
     matches = [p for p in device.enumerate_processes() if "x3" in p.name.lower()]
     if not matches:
         raise RuntimeError(
-            "No process matching 'x3' found. "
-            "Make sure X3.exe is running."
+            "No process matching 'x3' found. Make sure X3.exe is running."
         )
     if len(matches) > 1:
         print("Multiple matches found:", [(p.pid, p.name) for p in matches])
@@ -101,7 +100,9 @@ def make_on_message(log_fh):
                     f"{payload['hex']}"
                 )
             elif msg_type == "open":
-                handle_str = f" -> handle={payload['handle']}" if payload.get("handle") else ""
+                handle_str = (
+                    f" -> handle={payload['handle']}" if payload.get("handle") else ""
+                )
                 print(
                     f"{Style.DIM}[{ts}]{Style.RESET_ALL} "
                     f"{Fore.GREEN}{'OPEN':<7}{Style.RESET_ALL} "
@@ -118,7 +119,9 @@ def make_on_message(log_fh):
                 )
             elif msg_type == "ioctl":
                 in_part = f" in={payload['in_hex']}" if payload.get("in_hex") else ""
-                out_part = f" out={payload['out_hex']}" if payload.get("out_hex") else ""
+                out_part = (
+                    f" out={payload['out_hex']}" if payload.get("out_hex") else ""
+                )
                 print(
                     f"{Style.DIM}[{ts}]{Style.RESET_ALL} "
                     f"{Fore.BLUE}{'IOCTL':<7}{Style.RESET_ALL} "
@@ -141,7 +144,9 @@ def make_on_message(log_fh):
                     f"handle={payload['handle']}"
                 )
         elif message["type"] == "error":
-            print(f"{Fore.RED}[FRIDA ERROR]{Style.RESET_ALL} {message.get('stack', message)}")
+            print(
+                f"{Fore.RED}[FRIDA ERROR]{Style.RESET_ALL} {message.get('stack', message)}"
+            )
 
     return on_message
 
@@ -151,10 +156,12 @@ def main() -> None:
     ensure_admin()
 
     agent_code = load_agent_code()
-    device = frida.get_local_device()
+    device = frida.get_device_matching(lambda d: d.type == "local")  # type: ignore[attr-defined]
     process = find_target_process(device)
     session = device.attach(process.pid)
-    print(f"{Fore.GREEN}Attached to {process.name} (PID: {process.pid}){Style.RESET_ALL}\n")
+    print(
+        f"{Fore.GREEN}Attached to {process.name} (PID: {process.pid}){Style.RESET_ALL}\n"
+    )
 
     log_fh, log_path = make_log_file()
     script = session.create_script(agent_code)
@@ -203,7 +210,7 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         print(f"\n{Fore.RED}Error: {exc}{Style.RESET_ALL}")
         input("Press Enter to close...")
         sys.exit(1)
